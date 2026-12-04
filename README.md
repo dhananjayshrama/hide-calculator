@@ -1,68 +1,154 @@
-# 🧮 Hide Calculator
+# Hidden Calculator
 
-A working calculator built with **React** and **Vite** that hides a secret feature. To anyone looking, it is just a calculator. Enter the secret code and the hidden section unlocks.
+Hidden Calculator is a mobile and web app that looks and works like a normal calculator. It is built with React and Vite and packaged for Android with Capacitor.
 
-## ✨ Features
+## Overview
 
-- Basic operations: addition, subtraction, multiplication, division
-- Clear (C) and delete buttons, decimal support
-- 🔒 Hidden mode unlocked with a secret code: **[describe the hidden feature, e.g. private notes / photo vault / secret chat]**
-- Responsive design for mobile and desktop
+The app opens as a simple calculator. Data is stored on the device, so it works without an internet connection.
 
-## 🛠️ Tech Stack
+## Features
 
-- React
-- Vite
-- JavaScript (ES6)
-- CSS
+Working calculator with standard operations
+Local data storage on the device using IndexedDB
+File access on Android using the Capacitor Filesystem plugin
+Responsive interface styled with Tailwind CSS
+Runs in the browser and as an Android app
+Docker support for running the web version
+Automatic APK build with GitHub Actions
 
-## 🚀 Getting Started
+## Planned Features
 
-### Prerequisites
-- [Node.js](https://nodejs.org/) v18 or higher
-- npm
+In app chat
+PIN change and reset
+Backup and restore of saved data
+Dark and light theme
+Calculation history
 
-### Installation
+## Tech Stack
+
+React 19
+Vite
+Tailwind CSS
+Capacitor (Android, Core, Filesystem)
+idb-keyval
+Docker and Nginx
+GitHub Actions
+
+## Getting Started
+
+Requirements: Node.js 22 or newer and npm.
 
 ```bash
-git clone https://github.com/[your-username]/hide-calculator.git
+git clone https://github.com/dhananjayshrama/hide-calculator.git
 cd hide-calculator
 npm install
 npm run dev
 ```
 
-Open the local URL shown in the terminal (usually `http://localhost:5173`).
+Open the address shown in the terminal, usually http://localhost:5173.
 
-### Build for production
+## Scripts
+
+```bash
+npm run dev       # start the development server
+npm run build     # create the production build in the dist folder
+npm run preview   # preview the production build
+npm run lint      # check the code with oxlint
+```
+
+## Build the Android APK
+
+Requirements: Android Studio.
 
 ```bash
 npm run build
+npx cap sync android
+npx cap open android
 ```
 
-## 📖 How to Use
+In Android Studio, choose Build, then Build Bundle(s) / APK(s), then Build APK(s).
 
-1. Use it as a normal calculator.
-2. To open the hidden section, enter **[your secret code]** and press **[= or another button]**.
-3. To return to the calculator, **[describe how]**.
+The file is created at:
 
-> ⚠️ **Note:** This is a hobby project. The hidden section is not truly secure, so do not store real passwords or sensitive data in it.
+```
+android/app/build/outputs/apk/debug/app-debug.apk
+```
 
-## 📸 Screenshots
+## Download the APK from GitHub
 
-| Calculator | Hidden Mode |
-|---|---|
-| ![Calculator](screenshots/calculator.png) | ![Hidden](screenshots/hidden.png) |
+The project includes a GitHub Actions workflow that builds the APK in the cloud.
 
-## 🔮 Future Improvements
+1. Open the Actions tab of the repository.
+2. Open the latest Build APK run.
+3. Download app-debug-apk from the Artifacts section.
+4. Unzip it and install app-debug.apk on your phone.
 
-- Scientific calculator mode
-- Change the secret code from settings
-- Dark / light theme
+## Run with Docker
 
-## 📄 License
+Docker runs the web version of the app. It does not build the Android APK.
 
-MIT License
+Build and run:
 
-## 👤 Author
+```bash
+docker build -t hidden-calculator .
+docker run -p 8080:80 hidden-calculator
+```
 
-**[Your Name]** - [@your-username](https://github.com/your-username)
+Open http://localhost:8080 in your browser.
+
+Run with Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+Stop the container:
+
+```bash
+docker compose down
+```
+
+## Project Structure
+
+```
+hide-calculator
+  android/                  Capacitor Android project
+  src/                      React source code
+  dist/                     Production build output
+  capacitor.config.json     Capacitor settings
+  Dockerfile                Docker image for the web app
+  docker-compose.yml        Docker Compose setup
+  vite.config.js            Vite settings
+  package.json              Dependencies and scripts
+```
+
+## Contributing
+
+1. Fork the repository.
+2. Create a branch for your change.
+3. Commit your changes with a clear message.
+4. Push the branch and open a pull request.
+
+## License
+
+Add your license here, for example MIT.
+
+## Author
+
+Dhananjay Sharma
+GitHub: https://github.com/dhananjayshrama
+
+
+# Stage 1: build the web app
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# Stage 2: serve the build with Nginx
+FROM nginx:alpine
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
