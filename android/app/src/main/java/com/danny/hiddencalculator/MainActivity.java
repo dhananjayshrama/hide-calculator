@@ -1,4 +1,4 @@
-package com.example.app;
+package com.danny.hiddencalculator;
 
 import com.getcapacitor.BridgeActivity;
 

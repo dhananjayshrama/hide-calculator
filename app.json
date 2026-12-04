@@ -1,5 +1,12 @@
 {
   "expo": {
+    "name": "Hidden Calculator",
+    "slug": "hidden-calculator",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "android": {
+      "package": "com.danny.hiddencalculator"
+    },
     "extra": {
       "eas": {
         "projectId": "b79ed0cb-3bd7-4ae8-9211-bd27601cb3f6"
