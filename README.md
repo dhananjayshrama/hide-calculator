@@ -1,38 +1,47 @@
 # Hidden Calculator
 
-Hidden Calculator is a mobile and web app that looks and works like a normal calculator. It is built with React and Vite and packaged for Android with Capacitor.
+Hidden Calculator is a mobile and web app that looks and works like a normal calculator, with a private vault for images and videos. It is built with React and Vite and packaged for Android with Capacitor.
 
 ## Overview
 
-The app opens as a simple calculator. Data is stored on the device, so it works without an internet connection.
+The app opens as a simple calculator. Type your secret code and press `=` to open the vault. Data is stored on the device, so it works without an internet connection.
 
 ## Features
 
-Working calculator with standard operations
-Local data storage on the device using IndexedDB
-File access on Android using the Capacitor Filesystem plugin
-Responsive interface styled with Tailwind CSS
-Runs in the browser and as an Android app
-Docker support for running the web version
-Automatic APK build with GitHub Actions
+- Working calculator with standard operations
+- Secret code to open the private vault
+- Hide images and videos inside the app
+- Select, unhide or delete several files at once
+- Local data storage using IndexedDB
+- Unhidden files are saved to Documents/Unhidden on Android
+- Runs in the browser and as an Android app
+- Docker support for the web version
+- Automatic APK build with GitHub Actions
+
+## Important Notes
+
+- Hidden files are **not encrypted**. They are only kept inside the app's storage.
+- Uninstalling the app or clearing its data deletes the vault. Unhide your files first.
+- Hiding a file makes a copy. Delete the original from your gallery yourself.
+- Change the default secret code in `src/Calculator.jsx` (`SECRET`).
 
 ## Planned Features
 
-In app chat
-PIN change and reset
-Backup and restore of saved data
-Dark and light theme
-Calculation history
+- In-app chat
+- PIN change and reset
+- Backup and restore of saved data
+- Dark and light theme
+- Calculation history
 
 ## Tech Stack
 
-React 19
-Vite
-Tailwind CSS
-Capacitor (Android, Core, Filesystem)
-idb-keyval
-Docker and Nginx
-GitHub Actions
+- React 19
+- Vite
+- CSS
+- Capacitor (Android, Core, Filesystem)
+- IndexedDB
+- Docker and Nginx
+- GitHub Actions
 
 ## Getting Started
 
@@ -56,7 +65,24 @@ npm run preview   # preview the production build
 npm run lint      # check the code with oxlint
 ```
 
-## Build the Android APK
+## Change the App Icon
+
+Put `icon-foreground.png` and `icon-background.png` (1024x1024) in the `assets` folder, then run:
+
+```bash
+npx capacitor-assets generate --android
+```
+
+Commit and push the changed `android` folder.
+
+## Download the APK from GitHub
+
+1. Open the Actions tab of the repository.
+2. Open the latest Build APK run.
+3. Download app-debug-apk from the Artifacts section.
+4. Unzip it and install app-debug.apk on your phone.
+
+## Build the APK Locally
 
 Requirements: Android Studio.
 
@@ -68,51 +94,32 @@ npx cap open android
 
 In Android Studio, choose Build, then Build Bundle(s) / APK(s), then Build APK(s).
 
-The file is created at:
-
-```
-android/app/build/outputs/apk/debug/app-debug.apk
-```
-
-## Download the APK from GitHub
-
-The project includes a GitHub Actions workflow that builds the APK in the cloud.
-
-1. Open the Actions tab of the repository.
-2. Open the latest Build APK run.
-3. Download app-debug-apk from the Artifacts section.
-4. Unzip it and install app-debug.apk on your phone.
+The file is created at `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Run with Docker
 
-Docker runs the web version of the app. It does not build the Android APK.
-
-Build and run:
+Docker runs the web version only.
 
 ```bash
 docker build -t hidden-calculator .
 docker run -p 8080:80 hidden-calculator
 ```
 
-Open http://localhost:8080 in your browser.
-
-Run with Docker Compose:
+Or with Docker Compose:
 
 ```bash
 docker compose up --build
-```
-
-Stop the container:
-
-```bash
 docker compose down
 ```
+
+Open http://localhost:8080 in your browser.
 
 ## Project Structure
 
 ```
 hide-calculator
   android/                  Capacitor Android project
+  assets/                   App icon images
   src/                      React source code
   dist/                     Production build output
   capacitor.config.json     Capacitor settings
@@ -129,26 +136,7 @@ hide-calculator
 3. Commit your changes with a clear message.
 4. Push the branch and open a pull request.
 
-## License
-
-Add your license here, for example MIT.
-
 ## Author
 
-Dhananjay Sharma
+Dhananjay Sharma  
 GitHub: https://github.com/dhananjayshrama
-
-
-# Stage 1: build the web app
-FROM node:22-alpine AS build
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
-
-# Stage 2: serve the build with Nginx
-FROM nginx:alpine
-COPY --from=build /app/dist /usr/share/nginx/html
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
