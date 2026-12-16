@@ -2,8 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { Filesystem, Directory } from '@capacitor/filesystem'
 import { addMedia, getAllMedia, removeMedia } from './db'
+import './App.css'
 
-// ✏️ KEEP YOUR ABOUT = { ... } BLOCK HERE, unchanged
+const ABOUT = {
+  name: 'Dhananjay Sharma',
+  role: 'Developer of Hidden Calculator',
+  bio: 'I built this app with React, Vite and Capacitor.',
+  github: 'https://github.com/dhananjayshrama',
+  skills: ['React', 'JavaScript', 'Vite', 'Capacitor'],
+}
 
 const toBase64 = (blob) =>
   new Promise((res, rej) => {
@@ -182,7 +189,18 @@ export default function Vault({ onLock }) {
 
       {tab === 'about' && (
         <div className="about">
-          {/* keep your existing About JSX here, unchanged */}
+          <section>
+            <h3>{ABOUT.name}</h3>
+            <p className="muted">{ABOUT.role}</p>
+            <p>{ABOUT.bio}</p>
+            <a href={ABOUT.github} target="_blank" rel="noreferrer">GitHub</a>
+          </section>
+          <section>
+            <h4>Skills</h4>
+            <div className="chips">
+              {ABOUT.skills.map((s) => <span key={s}>{s}</span>)}
+            </div>
+          </section>
         </div>
       )}
     </div>
